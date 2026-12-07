@@ -65,18 +65,34 @@ jobs:
         run: |
           mkdir -p site
           cp -r fdroid/repo site/repo
-          FP=0F5E42E49EAFC6E30BBBC18A224B1E3E6DD4A8230A759550D0A367C3EB32CE6E
-          URL="https://pedrodecristian-crypto.github.io/kamba-apk/repo?fingerprint=$FP"
-          cat > site/index.html <<HTML
-          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>Kamba - repositório F-Droid</title>
-          <body style="font-family:sans-serif;max-width:34em;margin:2em auto;padding:0 1em">
+          cat > site/index.html <<'HTML'
+          <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Kamba - descarregar</title>
+          <body style="font-family:sans-serif;max-width:32em;margin:2em auto;padding:0 1em;line-height:1.5">
           <h1>Kamba (testes)</h1>
-          <p>1. Instala a aplicação <b>F-Droid</b>.</p>
-          <p>2. Toca neste link para adicionar o repositório do Kamba: <a href="$URL">adicionar ao F-Droid</a></p>
-          <p>3. Procura <b>Kamba</b> no F-Droid e instala.</p>
-          <p>Endereço do repositório:<br><code>$URL</code></p>
-          </body>
+          <p>Mensagens pela internet e, sem internet, por Bluetooth.</p>
+          <p><a id="baixar" href="https://github.com/pedrodecristian-crypto/kamba-apk/releases/latest"
+            style="display:block;text-align:center;background:#1a7f4b;color:#fff;padding:16px;border-radius:12px;font-size:1.2em;text-decoration:none">Descarregar o app (APK)</a></p>
+          <p id="versao" style="text-align:center;color:#666"></p>
+          <h3>Como instalar</h3>
+          <ol>
+            <li>Toca no botão verde e abre o ficheiro descarregado.</li>
+            <li>Se o Android pedir, permite instalar de fontes desconhecidas.</li>
+            <li>Abre o app e cria a tua conta.</li>
+          </ol>
+          <p>Para atualizar, instala a versão nova por cima.</p>
+          <h3>Alternativa: F-Droid</h3>
+          <p>Com a aplicação F-Droid instalada, <a href="https://pedrodecristian-crypto.github.io/kamba-apk/repo?fingerprint=0F5E42E49EAFC6E30BBBC18A224B1E3E6DD4A8230A759550D0A367C3EB32CE6E">adiciona este repositório</a> e procura Kamba.</p>
+          <script>
+          fetch("https://api.github.com/repos/pedrodecristian-crypto/kamba-apk/releases/latest")
+            .then(function(r){return r.json();})
+            .then(function(d){
+              var a=(d.assets||[]).filter(function(x){return /\.apk$/.test(x.name);})[0];
+              if(a){document.getElementById("baixar").href=a.browser_download_url;
+                document.getElementById("versao").textContent="Versão "+d.tag_name;}
+            }).catch(function(){});
+          </script>
+          </body></html>
           HTML
 
       - uses: actions/configure-pages@v5
