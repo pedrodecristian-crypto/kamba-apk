@@ -1,0 +1,87 @@
+name: Repositorio F-Droid
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar fdroidserver
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fdroidserver apksigner aapt
+
+      - name: Juntar os APKs de todas as versões
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fdroid/repo fdroid/metadata
+          for tag in $(gh release list --limit 50 --json tagName -q '.[].tagName'); do
+            gh release download "$tag" --pattern '*.apk' --dir fdroid/repo || true
+          done
+          ls -la fdroid/repo
+          cp fdroid-meta/*.yml fdroid/metadata/
+
+      - name: Gerar repositório
+        env:
+          KS_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd fdroid
+          echo "$KS_B64" | base64 -d > keystore.p12
+          {
+            echo "repo_url: https://pedrodecristian-crypto.github.io/kamba-apk/repo"
+            echo "repo_name: Kamba (testes)"
+            echo "repo_description: APKs de teste do Kamba."
+            echo "repo_keyalias: kambarepo"
+            echo "keystore: keystore.p12"
+            echo "keystorepass: $KS_PASS"
+            echo "keypass: $KS_PASS"
+            echo "keydname: CN=Kamba Repo, O=Kamba, C=AO"
+          } > config.yml
+          chmod 600 config.yml keystore.p12
+          fdroid update --verbose
+          rm -f config.yml keystore.p12
+          ls -la repo | head -30
+
+      - name: Montar página
+        run: |
+          mkdir -p site
+          cp -r fdroid/repo site/repo
+          FP=0F5E42E49EAFC6E30BBBC18A224B1E3E6DD4A8230A759550D0A367C3EB32CE6E
+          URL="https://pedrodecristian-crypto.github.io/kamba-apk/repo?fingerprint=$FP"
+          cat > site/index.html <<HTML
+          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Kamba - repositório F-Droid</title>
+          <body style="font-family:sans-serif;max-width:34em;margin:2em auto;padding:0 1em">
+          <h1>Kamba (testes)</h1>
+          <p>1. Instala a aplicação <b>F-Droid</b>.</p>
+          <p>2. Toca neste link para adicionar o repositório do Kamba: <a href="$URL">adicionar ao F-Droid</a></p>
+          <p>3. Procura <b>Kamba</b> no F-Droid e instala.</p>
+          <p>Endereço do repositório:<br><code>$URL</code></p>
+          </body>
+          HTML
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
