@@ -65,6 +65,7 @@ jobs:
         run: |
           mkdir -p site
           cp -r fdroid/repo site/repo
+          cp -r stickers site/stickers
           cat > site/index.html <<'HTML'
           <!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
           <title>Kamba - descarregar</title>

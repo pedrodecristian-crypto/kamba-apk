@@ -1,0 +1,11 @@
+{
+  "versao": 1,
+  "packs": [
+    {"id": "reacoes", "nome": "Reações", "descricao": "Para responder a tudo", "stickers": ["😅","🤣","😬","🙄","😤","🥲","😮","🤯","😳","🫡","🤌","🙈","👀","💀","🫠","😌","🤭","🥱","😇","🤪"]},
+    {"id": "estudos", "nome": "Estudos", "descricao": "Aulas, testes e noites em claro", "stickers": ["📚","✏️","🎓","🧠","💡","📝","🏫","🧪","🔬","📖","🧮","⏰","☕","🌙","😴","🤯","✅","❌","📌","🗓️"]},
+    {"id": "angola", "nome": "Angola", "descricao": "Da nossa terra", "stickers": ["🇦🇴","🌴","🥁","🎶","🍖","☀️","🏖️","🌍","🚌","⚽","🏆","🎉","🤝","🙌","💃","🕺","🍍","🥭","🥥","🌅"]},
+    {"id": "festa", "nome": "Festa", "descricao": "Aniversários e convívios", "stickers": ["🎂","🎈","🎁","🍾","🥂","🪩","🎤","🎧","🕺","💃","🍕","🍔","🍟","🌮","🎊","🥳","🍻","🍰","🎸","🎷"]},
+    {"id": "amor", "nome": "Amor e amizade", "descricao": "Para quem gostas", "stickers": ["❤️","💕","😘","🥰","😍","💌","🌹","🫶","💑","💍","🌙","✨","🤗","💙","💜","🧡","💛","💚","🤍","🫂"]},
+    {"id": "animais", "nome": "Animais", "descricao": "Selva e savana", "stickers": ["🦁","🐘","🦒","🦓","🐆","🦍","🐊","🦜","🐒","🦋","🐢","🐬","🐶","🐱","🐼","🦅","🦉","🐍","🐝","🐠"]}
+  ]
+}
